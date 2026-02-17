@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UK Obesity Policy Impact Tool</title>
+<style>
+:root {
+  --bg: #f8f9fa;
+  --card: #fff;
+  --primary: #1a5276;
+  --primary-light: #2980b9;
+  --accent: #e74c3c;
+  --text: #2c3e50;
+  --text-light: #7f8c8d;
+  --border: #dee2e6;
+  --green: #27ae60;
+  --orange: #f39c12;
+  --red: #e74c3c;
+  --yellow: #f1c40f;
+  --purple: #8e44ad;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color:#fff; padding:2rem; text-align:center; }
+header h1 { font-size:2rem; margin-bottom:0.5rem; }
+header p { opacity:0.9; max-width:700px; margin:0 auto; }
+nav { background:#fff; border-bottom:2px solid var(--border); padding:0.5rem 2rem; display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:center; position:sticky; top:0; z-index:100; }
+nav button { background:none; border:2px solid var(--border); padding:0.5rem 1.2rem; border-radius:6px; cursor:pointer; font-size:0.9rem; font-weight:600; color:var(--text); transition:all 0.2s; }
+nav button:hover, nav button.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+.container { max-width:1400px; margin:0 auto; padding:1.5rem; }
+.page { display:none; }
+.page.active { display:block; }
+/* Homepage */
+.controls { display:flex; gap:1rem; margin-bottom:1.5rem; flex-wrap:wrap; align-items:center; }
+.controls select, .controls input { padding:0.5rem; border:1px solid var(--border); border-radius:4px; font-size:0.9rem; }
+.controls input { flex:1; min-width:200px; }
+table { width:100%; border-collapse:collapse; background:var(--card); border-radius:8px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.1); }
+th { background:var(--primary); color:#fff; padding:0.75rem 0.5rem; text-align:left; font-size:0.8rem; cursor:pointer; white-space:nowrap; user-select:none; }
+th:hover { background:var(--primary-light); }
+td { padding:0.6rem 0.5rem; border-bottom:1px solid var(--border); font-size:0.85rem; }
+tr:hover { background:#f0f7ff; }
+tr.clickable { cursor:pointer; }
+.badge { display:inline-block; padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:600; color:#fff; }
+.badge-vgood { background:var(--green); }
+.badge-good { background:#2ecc71; }
+.badge-moderate { background:var(--orange); }
+.badge-low { background:var(--red); }
+.badge-vlow { background:#95a5a6; }
+.cat-badge { padding:2px 6px; border-radius:4px; font-size:0.7rem; font-weight:600; color:#fff; }
+.cat-fiscal { background:#8e44ad; }
+.cat-regulatory { background:#2980b9; }
+.cat-education { background:#27ae60; }
+.cat-clinical { background:#e74c3c; }
+.cat-environmental { background:#d35400; }
+.cat-structural { background:#16a085; }
+.impact-bar { height:20px; border-radius:10px; background:#ecf0f1; position:relative; min-width:100px; }
+.impact-bar-fill { height:100%; border-radius:10px; transition:width 0.5s; }
+.impact-text { font-weight:600; font-size:0.8rem; }
+/* Detail page */
+.detail-header { background:linear-gradient(135deg, var(--primary), var(--primary-light)); color:#fff; padding:2rem; border-radius:8px; margin-bottom:1.5rem; }
+.detail-header h2 { font-size:1.8rem; }
+.detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem; }
+.detail-card { background:var(--card); padding:1.5rem; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.1); }
+.detail-card h3 { color:var(--primary); margin-bottom:0.75rem; font-size:1.1rem; border-bottom:2px solid var(--primary-light); padding-bottom:0.5rem; }
+.stat-box { display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid var(--border); }
+.stat-label { font-size:0.85rem; color:var(--text-light); }
+.stat-value { font-weight:700; font-size:1rem; }
+.back-btn { background:var(--primary); color:#fff; border:none; padding:0.5rem 1rem; border-radius:4px; cursor:pointer; font-size:0.9rem; margin-bottom:1rem; }
+.back-btn:hover { background:var(--primary-light); }
+.tech-report { background:#f8f9fa; padding:1.5rem; border-radius:8px; border-left:4px solid var(--primary); margin-top:1.5rem; }
+.tech-report h3 { color:var(--primary); margin-bottom:1rem; }
+/* Package builder */
+.builder-grid { display:grid; grid-template-columns:1fr 350px; gap:1.5rem; }
+.policy-checklist { background:var(--card); border-radius:8px; padding:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.1); max-height:70vh; overflow-y:auto; }
+.check-item { display:flex; align-items:center; gap:0.5rem; padding:0.5rem; border-bottom:1px solid var(--border); cursor:pointer; }
+.check-item:hover { background:#f0f7ff; }
+.check-item input { width:18px; height:18px; cursor:pointer; }
+.check-item label { cursor:pointer; flex:1; font-size:0.85rem; }
+.check-item .mini-impact { font-size:0.75rem; color:var(--text-light); min-width:80px; text-align:right; }
+.summary-panel { background:var(--card); border-radius:8px; padding:1.5rem; box-shadow:0 1px 3px rgba(0,0,0,0.1); position:sticky; top:60px; }
+.summary-panel h3 { color:var(--primary); margin-bottom:1rem; }
+.big-number { font-size:2.5rem; font-weight:800; color:var(--primary); line-height:1; }
+.big-label { font-size:0.85rem; color:var(--text-light); margin-bottom:1rem; }
+.summary-stat { display:flex; justify-content:space-between; padding:0.5rem 0; border-bottom:1px solid var(--border); }
+.gauge { width:100%; height:24px; background:#ecf0f1; border-radius:12px; margin:0.5rem 0 1rem; overflow:hidden; }
+.gauge-fill { height:100%; border-radius:12px; transition:width 0.5s; background:linear-gradient(90deg, var(--green), var(--orange), var(--red)); }
+.warning { background:#fff3cd; border:1px solid #ffc107; padding:0.75rem; border-radius:4px; font-size:0.8rem; margin-top:1rem; }
+/* Methods */
+.methods-section { background:var(--card); padding:2rem; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.1); margin-bottom:1.5rem; }
+.methods-section h2 { color:var(--primary); margin-bottom:1rem; }
+.methods-section h3 { color:var(--primary-light); margin-top:1.5rem; margin-bottom:0.5rem; }
+.methods-section p, .methods-section li { margin-bottom:0.5rem; font-size:0.95rem; }
+.methods-section ul, .methods-section ol { padding-left:1.5rem; }
+.formula { background:#f0f7ff; padding:1rem; border-radius:4px; font-family:monospace; margin:1rem 0; border-left:3px solid var(--primary); }
+@media (max-width:900px) {
+  .detail-grid, .builder-grid { grid-template-columns:1fr; }
+  .summary-panel { position:static; }
+  table { font-size:0.75rem; }
+  th, td { padding:0.4rem 0.3rem; }
+}
+.sort-arrow { margin-left:4px; }
+.selected-policies { margin-top:1rem; }
+.selected-tag { display:inline-block; background:var(--primary); color:#fff; padding:2px 8px; border-radius:12px; font-size:0.75rem; margin:2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>UK Obesity Policy Impact Tool</h1>
+  <p>Systematic evidence review and population impact modelling for 30 obesity prevention and treatment policies. Based on review of reviews, government impact assessments, and the Hall energy balance model.</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showPage('home')">All Policies</button>
+  <button onclick="showPage('builder')">Policy Package Builder</button>
+  <button onclick="showPage('methods')">Methods</button>
+</nav>
+
+<div class="container">
+
+<!-- HOME PAGE -->
+<div id="home" class="page active">
+  <div class="controls">
+    <select id="catFilter" onchange="renderTable()">
+      <option value="all">All Categories</option>
+      <option value="Fiscal">Fiscal</option>
+      <option value="Regulatory">Regulatory</option>
+      <option value="Education & Behavioural">Education & Behavioural</option>
+      <option value="Clinical">Clinical</option>
+      <option value="Environmental">Environmental</option>
+      <option value="Structural">Structural</option>
+    </select>
+    <select id="evidenceFilter" onchange="renderTable()">
+      <option value="all">All Evidence Ratings</option>
+      <option value="Very Good">Very Good</option>
+      <option value="Good">Good</option>
+      <option value="Moderate">Moderate</option>
+      <option value="Low">Low</option>
+      <option value="Very Low">Very Low</option>
+    </select>
+    <input type="text" id="searchBox" placeholder="Search policies..." oninput="renderTable()">
+  </div>
+  <div style="overflow-x:auto;">
+    <table id="policyTable">
+      <thead>
+        <tr>
+          <th onclick="sortTable('id')">#</th>
+          <th onclick="sortTable('name')">Policy</th>
+          <th onclick="sortTable('category')">Category</th>
+          <th onclick="sortTable('kcalImpact')">kcal/person/day</th>
+          <th onclick="sortTable('popImpact')">Population Obesity Impact (5yr)</th>
+          <th onclick="sortTable('costGov')">Cost to Govt (annual)</th>
+          <th onclick="sortTable('costInd')">Cost to Industry</th>
+          <th onclick="sortTable('evidence')">Evidence Rating</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+  <p style="margin-top:1rem;font-size:0.8rem;color:var(--text-light);">Click any row to see detailed analysis. Population obesity impact shows estimated percentage point reduction in UK adult obesity prevalence at 5 years. Reference: 213 kcal/day per obese person required to halve UK obesity.</p>
+</div>
+
+<!-- DETAIL PAGE -->
+<div id="detail" class="page">
+  <button class="back-btn" onclick="showPage('home')">&larr; Back to All Policies</button>
+  <div id="detailContent"></div>
+</div>
+
+<!-- BUILDER PAGE -->
+<div id="builder" class="page">
+  <h2 style="margin-bottom:1rem;color:var(--primary);">Policy Package Builder</h2>
+  <p style="margin-bottom:1rem;font-size:0.9rem;">Select policies to create a package and see the combined estimated impact on UK obesity. Note: combined impacts are adjusted downward for overlap and diminishing returns.</p>
+  <div class="builder-grid">
+    <div class="policy-checklist" id="checklist"></div>
+    <div class="summary-panel" id="summaryPanel">
+      <h3>Package Summary</h3>
+      <div class="big-number" id="pkgKcal">0</div>
+      <div class="big-label">estimated kcal/person/day reduction</div>
+      <div class="gauge"><div class="gauge-fill" id="pkgGauge" style="width:0%"></div></div>
+      <div class="big-label" style="text-align:center;font-weight:600;">Progress toward halving obesity (213 kcal/day target)</div>
+      <div style="margin:1.5rem 0;">
+        <div class="big-number" id="pkgObesity" style="font-size:2rem;">0</div>
+        <div class="big-label">estimated percentage point reduction in obesity at 5 years</div>
+      </div>
+      <div class="summary-stat"><span>Policies selected</span><strong id="pkgCount">0</strong></div>
+      <div class="summary-stat"><span>Annual cost to government</span><strong id="pkgGovCost">-</strong></div>
+      <div class="summary-stat"><span>Annual cost to industry</span><strong id="pkgIndCost">-</strong></div>
+      <div class="summary-stat"><span>Avg evidence rating</span><strong id="pkgEvidence">-</strong></div>
+      <div class="selected-policies" id="selectedTags"></div>
+      <div class="warning" id="overlapWarning" style="display:none;">
+        Combined impacts are adjusted for policy overlap. Policies targeting similar mechanisms (e.g., multiple fiscal measures on the same food categories) have diminishing combined returns. A 25% overlap discount is applied when 5+ policies are selected, rising to 40% for 10+.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- METHODS PAGE -->
+<div id="methods" class="page">
+  <div class="methods-section">
+    <h2>Methodology</h2>
+    <p>This tool presents the results of a systematic evidence review of 30 obesity policies evaluated for their potential impact on UK population obesity levels. The methods are described below.</p>
+
+    <h3>1. Policy Identification</h3>
+    <p>30 policies were selected covering six categories: Fiscal (8 policies), Education & Behavioural (10 policies), Clinical (6 policies), Environmental (4 policies), Regulatory (1 policy), and Structural (1 policy). Policies were chosen to represent the full spectrum of obesity interventions, including both high-impact upstream policies and popular but less impactful interventions such as education and exercise programmes.</p>
+
+    <h3>2. Systematic Review Approach</h3>
+    <p>For each policy, a review of reviews was conducted. The evidence hierarchy prioritised:</p>
+    <ol>
+      <li>Cochrane systematic reviews and meta-analyses</li>
+      <li>Other systematic reviews published in peer-reviewed journals</li>
+      <li>UK government impact assessments (DHSC, PHE/OHID)</li>
+      <li>NICE technology appraisals and clinical guidelines</li>
+      <li>Large UK-specific RCTs and natural experiments</li>
+      <li>Modelling studies where direct evidence was unavailable</li>
+    </ol>
+
+    <h3>3. Impact Extraction and Conversion</h3>
+    <p>Study impacts were reported in various metrics (kcal reduction, kg weight loss, BMI change, % body weight change). All were converted to a common metric of <strong>kcal/person/day</strong> using the following approaches:</p>
+    <ul>
+      <li><strong>Direct calorie measures:</strong> Used as reported (e.g., advertising ban impact assessments reporting kcal removed from diets)</li>
+      <li><strong>Weight loss (kg):</strong> Converted using the Hall et al. (2011) dynamic energy balance model: 1 kg sustained weight loss = ~10 kcal/day sustained energy deficit at new steady state</li>
+      <li><strong>BMI change:</strong> Converted to weight change (1 BMI unit = ~2.89 kg for average UK adult height of 1.70m), then to kcal/day via the Hall model</li>
+      <li><strong>Percentage body weight:</strong> Applied to average starting weight of participants to derive absolute kg change</li>
+      <li><strong>Sugar/nutrient reductions:</strong> Converted to kcal using standard conversion factors (4 kcal/g sugar, 9 kcal/g fat)</li>
+    </ul>
+
+    <h3>4. The Hall Energy Balance Model</h3>
+    <div class="formula">
+      Steady-state weight change (kg) = Sustained energy change (kcal/day) / 10<br>
+      Time to 50% of eventual change: ~1 year<br>
+      Time to 95% of eventual change: ~3-5 years<br><br>
+      Source: Hall KD et al. (2011) "Quantification of the effect of energy imbalance on bodyweight." Lancet 378:826-837.
+    </div>
+
+    <h3>5. Population-Level Modelling</h3>
+    <p>Individual-level impacts were scaled to population level using the following framework:</p>
+    <div class="formula">
+      Population kcal impact = Individual kcal impact &times; (Target population / Total UK population) &times; Coverage rate &times; Effectiveness decay factor
+    </div>
+    <p>Key parameters:</p>
+    <ul>
+      <li>UK adult population: 53 million; total population: 67.6 million</li>
+      <li>Current adult obesity prevalence: 26% (HSE 2022)</li>
+      <li>Reference figure: 213 kcal/day reduction per obese person required to reduce from average obese BMI (~32.5) to BMI 25 (Hall model: 21.3 kg &times; 10 kcal/kg)</li>
+      <li>Coverage rates are policy-specific, based on actual service capacity, eligibility criteria, and uptake data</li>
+      <li>A 5-year time horizon was used, allowing ~95% of the Hall model equilibrium to be reached</li>
+    </ul>
+
+    <h3>6. Obesity Prevalence Impact</h3>
+    <p>The population-wide kcal/person/day figure was converted to an estimated percentage point change in adult obesity prevalence using the relationship between population energy balance shift and BMI distribution change. We use the approximation:</p>
+    <div class="formula">
+      Obesity prevalence reduction (pp) &approx; (Population kcal/day reduction / 213) &times; 13<br><br>
+      Where 13 = half of current 26% prevalence (the target of halving obesity).<br>
+      This is linear approximation valid for small-to-moderate shifts.
+    </div>
+
+    <h3>7. Evidence Quality Rating</h3>
+    <p>Each policy was rated on a 5-point scale:</p>
+    <ul>
+      <li><strong>Very Good:</strong> Multiple large RCTs or robust natural experiments with consistent findings, long-term follow-up, and UK-specific data</li>
+      <li><strong>Good:</strong> At least one high-quality RCT or multiple systematic reviews with consistent findings</li>
+      <li><strong>Moderate:</strong> Systematic review evidence exists but with important limitations (heterogeneity, short follow-up, reliance on modelling)</li>
+      <li><strong>Low:</strong> Limited to observational studies, analogy from related interventions, or government modelling with substantial assumptions</li>
+      <li><strong>Very Low:</strong> Minimal direct evidence; estimates are largely theoretical or extrapolated</li>
+    </ul>
+
+    <h3>8. Cost Estimation</h3>
+    <p>Costs were estimated separately for government and industry based on UK government impact assessments, NICE technology appraisals, NHS reference costs, and published economic evaluations. All costs are in 2024 GBP and represent annual recurring costs unless specified otherwise.</p>
+
+    <h3>9. Policy Package Builder</h3>
+    <p>When combining multiple policies, the tool applies an overlap adjustment to avoid double-counting. Policies targeting similar mechanisms (e.g., multiple fiscal measures affecting the same food categories) have overlapping effects. The adjustment applies a 25% discount when 5+ policies are selected and 40% when 10+ are selected. This is a simplified heuristic; true policy interactions would require microsimulation modelling.</p>
+
+    <h3>10. Key Limitations</h3>
+    <ul>
+      <li>Most calorie impact estimates are derived from modelling rather than direct observation of population weight change</li>
+      <li>The Hall model assumes sustained energy changes; in practice, compliance and effect sizes decay over time</li>
+      <li>Policy interactions (synergies and overlaps) are complex and not fully captured</li>
+      <li>Equity impacts vary significantly between policies but are not the primary focus of this tool</li>
+      <li>Cost estimates are approximate and subject to change based on implementation design</li>
+      <li>The 5-year time horizon may understate the impact of policies with very long lag times (e.g., childhood interventions, planning restrictions)</li>
+    </ul>
+
+    <h3>11. Data Sources</h3>
+    <p>Key data sources include: Health Survey for England 2022, National Child Measurement Programme 2022/23, National Diet and Nutrition Survey Years 9-11, ONS Mid-Year Population Estimates 2023, NICE clinical guidelines and technology appraisals, DHSC impact assessments, Cochrane systematic reviews, and NHS England programme evaluations.</p>
+  </div>
+</div>
+
+</div>
+
+<script>
+const policies = [
+  {id:1,name:"Soft Drinks Industry Levy (SDIL)",category:"Fiscal",catClass:"fiscal",kcalLow:5,kcalHigh:17,kcalCentral:10,popPct:100,coverageNote:"Universal - already implemented",evidence:"Good",evidenceScore:4,costGovLow:0,costGovHigh:0,costGovLabel:"Revenue: +340m",costIndLow:100,costIndHigh:300,costIndLabel:"100-300m (reformulation)",
+    description:"Two-tier levy on soft drinks manufacturers: 18p/L for 5-8g sugar/100ml, 24p/L for >8g/100ml. Implemented April 2018.",
+    impact:"The SDIL achieved a 30% reduction in sugar from soft drinks (Bandy et al. 2020, BMC Medicine). Pell et al. (2021, BMJ) found a 29.5g sugar/household/week reduction. Scarborough et al. (2020, PLOS Medicine) showed 33.8% sugar content reduction in liable drinks. Most reduction came from reformulation, not reduced consumption volume.",
+    assumptions:"Calorie impact derived from ~46,000 tonnes sugar removed from soft drink supply annually, distributed across 67.6m population. Uses 4 kcal/g sugar conversion. Central estimate ~10 kcal/person/day. Already implemented so represents current baseline rather than new intervention.",
+    techReport:"<strong>Key Studies:</strong> Pell et al. (2021) BMJ 372:n254 - controlled ITS using Kantar Worldpanel data. Scarborough et al. (2020) PLOS Medicine - controlled ITS of product-level reformulation. Bandy et al. (2020) BMC Medicine - total sugar tonnage analysis. Rogers et al. (2023) NIHR evaluation found no significant change in childhood obesity, though underpowered due to COVID. Revenue was ~GBP 340m (2019-20), lower than forecast GBP 520m due to reformulation success. <strong>Mexico comparator:</strong> Colchero et al. (2016) BMJ found 7.6-9.7% purchase reduction from 10% SSB tax. Teng et al. (2019) Obesity Reviews meta-analysis: pooled 10% purchase decline per 10% tax."},
+  {id:2,name:"Extend SDIL to milk-based & excluded drinks",category:"Fiscal",catClass:"fiscal",kcalLow:1,kcalHigh:3,kcalCentral:2,popPct:100,coverageNote:"Universal",evidence:"Low",evidenceScore:2,costGovLow:0,costGovHigh:0,costGovLabel:"Revenue: +100-200m",costIndLow:20,costIndHigh:50,costIndLabel:"20-50m",
+    description:"Extend SDIL to currently exempt categories: sweetened milk drinks (>75% milk), milk substitutes, powder concentrates, and added-sugar smoothies/juice blends.",
+    impact:"No direct evidence. By analogy with SDIL's demonstrated reformulation effect, estimated 10,000-15,000 tonnes additional sugar removal. Action on Sugar (2019) found average sugar content of flavoured milks was 9.8g/100ml, well above SDIL thresholds.",
+    assumptions:"Impact extrapolated from SDIL evidence assuming similar reformulation response. Smaller market than original SDIL categories. PHE (2020) recommended extension. Estimated 1-3 kcal/person/day across whole population; 5-10 kcal/day among regular consumers (mainly children).",
+    techReport:"<strong>Evidence basis:</strong> Analogy with SDIL. PHE (2020) Sugar Reduction Progress Report highlighted milk-based drinks as significant free sugar source for children aged 4-10. Action on Sugar/QMUL (2019) survey of 230+ flavoured milk products. Muc et al. (2019) European Journal of Nutrition: milk-based drinks contributed 4-6% of free sugars in UK adolescents. No direct intervention studies exist. DHSC (2021) acknowledged exemption issue via National Food Strategy response."},
+  {id:3,name:"Mandatory reformulation targets with fiscal penalties",category:"Fiscal",catClass:"fiscal",kcalLow:10,kcalHigh:60,kcalCentral:30,popPct:100,coverageNote:"Universal",evidence:"Moderate",evidenceScore:3,costGovLow:5,costGovHigh:15,costGovLabel:"5-15m",costIndLow:500,costIndHigh:2000,costIndLabel:"500m-2bn (over implementation)",
+    description:"Legally binding calorie, sugar, and fat reduction targets for food manufacturers with fiscal penalties for non-compliance. Extends SDIL model to broader food supply.",
+    impact:"PHE voluntary programme achieved only 3% sugar reduction vs 20% target (2015-2019). SDIL fiscal approach achieved 30% in soft drinks. Mandatory approach modelled to achieve 15-20% calorie reduction in target categories (200-400 kcal/person/day). Conservative estimate of 5-10% gives 10-40 kcal/day.",
+    assumptions:"Central estimate assumes 10% calorie reduction across categories contributing ~300 kcal/person/day = 30 kcal/day. Based on SDIL proof-of-concept and failure of voluntary reformulation. No country has implemented comprehensive mandatory food calorie targets, so substantial extrapolation required.",
+    techReport:"<strong>Key evidence:</strong> PHE (2020) Sugar Reduction Progress Report: 3% achieved vs 20% target. Knai et al. (2015) Food Policy: voluntary Responsibility Deal pledges ineffective. Bryden et al. (2013) Health Policy: scoping review finding voluntary agreements inferior to regulation. SDIL comparison: 30% sugar reduction with fiscal lever vs 3% without. Chile mandatory warnings: Taillie et al. (2020) found 23.7% reduction in high-sugar beverage purchases. Netherlands mandatory salt targets achieved 15-20% reduction."},
+  {id:4,name:"HFSS advertising ban (pre-9pm TV + online)",category:"Regulatory",catClass:"regulatory",kcalLow:1,kcalHigh:4,kcalCentral:2,popPct:18,coverageNote:"Primarily affects children (~12m in England)",evidence:"Good",evidenceScore:4,costGovLow:2,costGovHigh:5,costGovLabel:"2-5m",costIndLow:200,costIndHigh:400,costIndLabel:"200-400m/yr",
+    description:"Restrict HFSS food advertising on TV before 9pm watershed and ban paid HFSS advertising online. Legislated in Health and Care Act 2022 but implementation delayed.",
+    impact:"DHSC (2021) Impact Assessment: 7.2bn calories removed from children's diets/year, equating to ~2.7 kcal/child/day. Boyland et al. (2016) meta-analysis: food advertising increases children's intake by ~60 kcal per eating occasion.",
+    assumptions:"Population-wide impact diluted because primarily affects children. 2.7 kcal/child/day across ~12m children = ~1-2 kcal averaged across total population. Some additional adult effect not formally modelled. Central estimate 2 kcal/day population average. DHSC estimated 20,000 fewer childhood obesity cases/year.",
+    techReport:"<strong>Key evidence:</strong> DHSC (2021) Impact Assessment IA No. DHSC001. Boyland et al. (2016) AJCN meta-analysis of 22 studies: +60 kcal/eating occasion in children from food ad exposure. Sadeghirad et al. (2016) Obesity Reviews: 29 RCTs confirming marketing increases intake. Norman et al. (2016) Current Nutrition Reports: 'convincing evidence' of causal link. WHO Commission on Ending Childhood Obesity (2016) recommended restricting HFSS marketing. Quebec's long-standing ban provides supporting evidence."},
+  {id:5,name:"Restrict HFSS volume price promotions",category:"Regulatory",catClass:"regulatory",kcalLow:10,kcalHigh:28,kcalCentral:18,popPct:96,coverageNote:"~96% of UK households shop at covered retailers",evidence:"Moderate",evidenceScore:3,costGovLow:1,costGovHigh:3,costGovLabel:"1-3m",costIndLow:100,costIndHigh:200,costIndLabel:"100-200m/yr",
+    description:"Ban BOGOF, 3-for-2, and 'extra free' promotions on HFSS foods in retail. Legislated but volume element indefinitely postponed. Location restrictions implemented Oct 2022.",
+    impact:"DHSC (2020) Impact Assessment: central estimate 28.1 kcal/person/day, total 17 billion calories/year removed. 32% of food purchases on promotion; promotions drive 22% excess volume purchasing.",
+    assumptions:"DHSC central estimate of 28 kcal/day may be optimistic. Adjusted to 18 kcal/day central estimate accounting for: 20-30% food waste (not all purchased food consumed), substitution to non-restricted promotional formats (temp price reductions not covered), and behavioural adaptation. Still one of the highest-impact single policies.",
+    techReport:"<strong>Key evidence:</strong> DHSC (2020) Impact Assessment. PHE (2015) Sugar Reduction Evidence for Action: 40% of confectionery spend on promotion. Nakamura et al. (2015) AJCN: promotions increased HFSS purchases 17-22%, stronger in lower SES groups. Riesenberg et al. (2019) AJPH: HFSS disproportionately promoted. Bennett et al. (2020) Preventive Medicine: BOGOF promotions contribute 6,000-10,000 kcal/person/year excess."},
+  {id:6,name:"Mandatory front-of-pack nutrition labelling",category:"Regulatory",catClass:"regulatory",kcalLow:2,kcalHigh:10,kcalCentral:5,popPct:100,coverageNote:"Universal",evidence:"Moderate",evidenceScore:3,costGovLow:1,costGovHigh:3,costGovLabel:"1-3m",costIndLow:50,costIndHigh:100,costIndLabel:"50-100m (one-off)",
+    description:"Make traffic light FOP labelling mandatory (currently ~70% voluntary coverage) and potentially enhance with interpretive warnings (similar to Chile).",
+    impact:"Cochrane review (Crockett et al. 2018): ~8% calorie reduction in experimental settings, low certainty. Shangguan et al. (2019): ~26.8 kcal/meal including reformulation effect. UK purchasing data shows 2-4% shift to healthier products.",
+    assumptions:"Consumer behaviour change: 2-5 kcal/day. Industry reformulation response (labels incentivise lower-calorie products): additional 3-5 kcal/day. Chile's mandatory warnings achieved 24-37% reduction in high-sugar purchases but was combined with other policies. Central estimate 5 kcal/day combining both pathways.",
+    techReport:"<strong>Key evidence:</strong> Crockett et al. (2018) Cochrane Review CD009315: 28 studies, ~8% calorie reduction, low-moderate certainty. Shangguan et al. (2019) AJPM: 60 studies, ~26.8 kcal/meal. Sacks et al. (2015) Health Promotion International: UK Tesco data, 2-4% purchasing shift. Talati et al. (2019): interpretive labels outperform reductive labels. Taillie et al. (2020): Chile mandatory warnings associated with 23.7% SSB reduction."},
+  {id:7,name:"Planning restrictions on fast food near schools",category:"Structural",catClass:"structural",kcalLow:0,kcalHigh:2,kcalCentral:0.5,popPct:14,coverageNote:"School-age children in urban areas",evidence:"Low",evidenceScore:2,costGovLow:10,costGovHigh:30,costGovLabel:"10-30m (if national)",costIndLow:0,costIndHigh:50,costIndLabel:"Opportunity cost",
+    description:"Use planning powers to restrict new hot food takeaways within 400m of schools, in high-obesity areas, or where density is already high. 90+ local authorities have adopted some form.",
+    impact:"Association evidence: Burgoine et al. (2014) BMJ: +0.15 BMI per additional outlet, OR 1.13 for obesity. However, planning restrictions are prospective only (existing outlets unaffected) with very long lag time. Population calorie impact negligible in 5-year timeframe.",
+    assumptions:"Classified as near-zero population impact at 5 years. Prevents future worsening rather than reducing current levels. Long-term benefit (10-20 years) could be 1-5 kcal/day for children in affected areas. Primarily an equity-focused intervention targeting deprived communities.",
+    techReport:"<strong>Key evidence:</strong> Cobb et al. (2015) Obesity: 71 studies, mixed but generally positive associations. Fleischhacker et al. (2011) Obesity Reviews: fast food access associated with higher BMI. Burgoine et al. (2014) BMJ: UK Fenland Study, +0.15 BMI/m2 per outlet. Gateshead Council (2015) SPD: no new takeaways approved in exclusion zones. Patterson et al. (2021): 90+ authorities adopted restrictions. PHE (2017): 26% of food outlets were takeaways. GLA London Plan (2021) Policy E9 supports restrictions."},
+  {id:8,name:"VAT extension to unhealthy foods",category:"Fiscal",catClass:"fiscal",kcalLow:15,kcalHigh:30,kcalCentral:20,popPct:100,coverageNote:"Universal",evidence:"Moderate",evidenceScore:3,costGovLow:0,costGovHigh:0,costGovLabel:"Revenue: +3-6bn",costIndLow:0,costIndHigh:0,costIndLabel:"Reduced sales volume",
+    description:"Extend standard-rate 20% VAT to currently zero-rated HFSS foods (biscuits, cakes, ready meals, processed meats) or introduce intermediate health levy.",
+    impact:"Price elasticity evidence (Andreyeva et al. 2010): 20% price increase reduces HFSS purchases 7-15%. Briggs et al. (2013) BMJ: 20% SSB tax alone = 1.3% obesity prevalence reduction. Broader food tax modelled at 15-30 kcal/person/day.",
+    assumptions:"Central estimate 20 kcal/day. Based on price elasticity systematic reviews applied to categories accounting for ~200-300 kcal/day of UK diet. Assumes 10% average consumption reduction. Regressive unless offset by subsidies. Denmark saturated fat tax (2011-13) achieved 10-15% fat reduction but was repealed.",
+    techReport:"<strong>Key evidence:</strong> Andreyeva et al. (2010) JADA: systematic review of 160 studies, SSB elasticity -0.79 to -1.26, confectionery -0.34 to -0.57. Briggs et al. (2013) BMJ: UK SSB tax modelling, 180,000 fewer obese adults. Mytton et al. (2007) JECH: 17.5% VAT extension could prevent 2,300-3,200 CV deaths/year. Nnoaham et al. (2009) IJE: combined tax+subsidy could avert 6,500-8,800 deaths/year. Leicester & Windmeijer (2004) IFS: VAT extension regressive."},
+  {id:9,name:"School-based nutrition education",category:"Education & Behavioural",catClass:"education",kcalLow:0,kcalHigh:5,kcalCentral:2,popPct:16,coverageNote:"School-age children (~10.5m)",evidence:"Low",evidenceScore:2,costGovLow:45,costGovHigh:270,costGovLabel:"45-270m (if enhanced)",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"Curriculum-based nutrition education programmes in schools, including Food - a fact of life. Compulsory cooking and nutrition in National Curriculum since 2014.",
+    impact:"Cochrane review (Brown et al. 2019): pooled BMI z-score change -0.05, barely perceptible. Evans et al. (2012) Cochrane: +0.25 fruit portions/day but no effect on vegetables. Consistent knowledge improvements but weak translation to behaviour change.",
+    assumptions:"Central estimate 2 kcal/person/day population average. Strong knowledge-behaviour gap documented. Effect almost entirely from multicomponent interventions (education + environment changes), not education alone. Mainly prevents further deterioration rather than achieving measurable calorie reduction.",
+    techReport:"<strong>Key evidence:</strong> Brown et al. (2019) Cochrane: 153 studies, BMI z-score -0.05 (significant but tiny). Murimi et al. (2018) JNEB: knowledge improved in 70% of studies, behaviour in 40-50%. Evans et al. (2012) Cochrane: +0.25 fruit portions/day. NICE PH6 (2008): education alone insufficient. Dimbleby School Food Plan (2013) acknowledged education alone does not change weight. NCMP shows no population-level change attributable to school programmes."},
+  {id:10,name:"Increasing school PE / Daily Mile",category:"Education & Behavioural",catClass:"education",kcalLow:1,kcalHigh:5,kcalCentral:2,popPct:8,coverageNote:"Primary school children (~5.5m)",evidence:"Low",evidenceScore:2,costGovLow:320,costGovHigh:320,costGovLabel:"~320m (PE Premium)",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"Increase school physical activity via additional PE, active breaks, and programmes like The Daily Mile (15 min jogging during school day).",
+    impact:"Metcalf et al. (2012) BMJ: no significant pooled BMI effect (-0.02 kg/m2). Activity compensation documented. Chesham et al. (2018) BMC Medicine (Daily Mile RCT): no BMI change but -1.4% body fat. NatCen PE Premium evaluation: no obesity impact.",
+    assumptions:"Gross calorie expenditure from Daily Mile: 50-80 kcal/day. Net expenditure after compensation: 20-40 kcal/day. Population average across all children: ~2 kcal/day. Strong evidence for fitness benefits but weak evidence for weight outcomes due to activity compensation.",
+    techReport:"<strong>Key evidence:</strong> Metcalf et al. (2012) BMJ: meta-analysis, no significant BMI effect, documented activity compensation. Chesham et al. (2018) BMC Medicine: Daily Mile cluster RCT (n=391), +9.1 min MVPA, -18.2 min sedentary, -1.4% body fat but no BMI change. Love et al. (2019) IJBNPA: Daily Mile systematic review, fitness improvements but insufficient weight evidence. NatCen (2019) PE and Sport Premium evaluation: no population obesity impact. Daily Mile uptake: ~25% of English primary schools registered."},
+  {id:11,name:"Mass media campaigns (Change4Life, Better Health)",category:"Education & Behavioural",catClass:"education",kcalLow:0,kcalHigh:5,kcalCentral:2,popPct:100,coverageNote:"Universal reach",evidence:"Low",evidenceScore:2,costGovLow:10,costGovHigh:25,costGovLabel:"10-25m/yr",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"Government-funded mass media campaigns using TV, digital, social media to promote healthy eating and physical activity. Change4Life (2009), Better Health (2020).",
+    impact:"Kite et al. (2018) BMC Public Health: limited evidence of weight outcomes from 29 studies reviewed. Croker et al. (2012) BMJ Open: 87% awareness for Change4Life but no measured BMI effect. 5-10% of target population report behaviour change (self-reported).",
+    assumptions:"Central estimate 2 kcal/person/day. Highly speculative. If 5-10% make changes worth 50-100 kcal/day, population average is 3-10 kcal/day. However no campaign has ever demonstrated measurable population weight change. Primary value is agenda-setting and enabling other policies.",
+    techReport:"<strong>Key evidence:</strong> Wakefield et al. (2010) Lancet: mass media can shift behaviour for tobacco but evidence for diet much weaker. Kite et al. (2018) BMC Public Health: 29 studies, limited weight effectiveness. Croker et al. (2012) BMJ Open: Change4Life evaluation, 87% awareness, 10% reported behaviour change, no weight measurement. Better Health (2020): ~1m NHS Weight Loss Plan downloads. Croker et al. (2020): Sugar Smart showed 7-9% sugary drink reduction among engaged families."},
+  {id:12,name:"Brief interventions in primary care (MECC)",category:"Clinical",catClass:"clinical",kcalLow:1,kcalHigh:3,kcalCentral:2,popPct:50,coverageNote:"Overweight/obese adults attending GP (~33m)",evidence:"Good",evidenceScore:4,costGovLow:30,costGovHigh:60,costGovLabel:"30-60m (+ referral costs)",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"30-second GP endorsement of referral to weight management programme. Making Every Contact Count (MECC) framework for opportunistic weight conversations.",
+    impact:"Aveyard et al. (2016) Lancet RCT: brief GP referral = -2.43 kg intervention group, net -1.43 kg vs control at 12 months. 40% of patients accepted referral when offered. Extremely scalable.",
+    assumptions:"1.43 kg net = ~14 kcal/day per person receiving intervention. If 10% of eligible adults receive annually and 40% take up referral: ~2 kcal/day population average. Depends on availability of Tier 2 services for referral. Very cost-effective at ~GBP 1-3 per intervention.",
+    techReport:"<strong>Key evidence:</strong> Aveyard et al. (2016) Lancet: UK RCT (n=1,882) in Oxfordshire, 30-second GP intervention, -1.43 kg net at 12 months. 40% referral uptake. Hartmann-Boyce et al. (2014) Cochrane: referral to programmes more effective than advice alone. Rose et al. (2013) Cochrane: small effects from PA-focused brief interventions. MECC training widely rolled out but actual practice inconsistent. GP BMI recording ~50-60%. Key barrier: GP time and lack of Tier 2 services."},
+  {id:13,name:"NHS Digital Weight Management Programme",category:"Clinical",catClass:"clinical",kcalLow:0.5,kcalHigh:2,kcalCentral:1,popPct:4,coverageNote:"Adults BMI>=30 with diabetes/hypertension (~2-3m eligible)",evidence:"Moderate",evidenceScore:3,costGovLow:7,costGovHigh:25,costGovLabel:"7-25m/yr",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"12-week app-based behavioural programme for adults with obesity and diabetes/hypertension. Launched 2021, delivered by Liva, Oviva, Second Nature.",
+    impact:"Hutchesson et al. (2015) Obesity Reviews: digital weight management meta-analysis -2.70 kg at 3-6 months. Programme completers: -3 to -5 kg. ITT: -1.5 to -3 kg. 40-60% completion rate.",
+    assumptions:"2 kg average ITT loss = 20 kcal/day per participant. ~50,000-100,000 referrals/year out of 2-3m eligible = ~2-4% coverage. Population average ~1 kcal/day. Limited by digital exclusion and small eligible population relative to total.",
+    techReport:"<strong>Key evidence:</strong> Hutchesson et al. (2015) Obesity Reviews: 84 studies, -2.70 kg at 3-6 months. Afshin et al. (2016) JAHA: -2.4 to -3.3 kg at 6 months. Second Nature evaluation (Sherrington et al.): ~5-6% body weight loss among completers. Oviva (Huntriss et al. 2020): 3-5% TBWL. Programme launched April 2021 as part of COVID obesity strategy."},
+  {id:14,name:"NHS Diabetes Prevention Programme",category:"Clinical",catClass:"clinical",kcalLow:1,kcalHigh:3,kcalCentral:2,popPct:5,coverageNote:"Adults with pre-diabetes (~5-6m eligible, ~200-300k/yr referred)",evidence:"Very Good",evidenceScore:5,costGovLow:60,costGovHigh:100,costGovLabel:"60-100m/yr",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"13+ group sessions over 9 months for adults with non-diabetic hyperglycaemia. Covers diet, physical activity, and behavioural change. One of world's largest diabetes prevention programmes.",
+    impact:"Valabhji et al. (2020) Lancet Diabetes Endocrinol: completers -3.2 kg, ITT -2.3 kg. Barron et al. (2022) Diabetes Care: 7% reduction in T2D incidence. ~200-300k referrals/year.",
+    assumptions:"2.3 kg ITT = 23 kcal/day per referred person. ~250,000 referrals/year from 5-6m eligible (~4% coverage). Population average ~2 kcal/day. Completion rate ~50-55%. Effect declines over time as weight regains, but diabetes prevention benefit persists.",
+    techReport:"<strong>Key evidence:</strong> Valabhji et al. (2020) Lancet Diabetes Endocrinol: ~100,000 referrals analysed, -3.2 kg completers, -2.3 kg ITT. Barron et al. (2022) Diabetes Care: 7% T2D incidence reduction. Dunkley et al. (2014) Diabetologia: real-world programmes achieve ~2.3 kg. Landmark RCTs: US DPP (Knowler et al. 2002 NEJM): -7 kg, 58% diabetes reduction. Finnish DPS (Tuomilehto et al. 2001 NEJM): -5 kg, 58% reduction. NICE threshold: <10,000/QALY."},
+  {id:15,name:"Tier 2 community weight management",category:"Clinical",catClass:"clinical",kcalLow:1,kcalHigh:4,kcalCentral:2,popPct:25,coverageNote:"Adults BMI>=30 (~13-14m eligible, ~1-3% access/yr)",evidence:"Very Good",evidenceScore:5,costGovLow:40,costGovHigh:80,costGovLabel:"40-80m/yr",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"Community-based group programmes (WW, Slimming World) via GP referral. 12-week to 12-month multicomponent behavioural interventions. Commissioned by local authorities.",
+    impact:"Jebb et al. (2011) Lancet RCT: WW referral -4.06 kg at 12 months. Jolly et al. (2011) BMJ: WW/Slimming World -4-5 kg. Cochrane (Hartmann-Boyce 2014): commercial programmes -2.7 kg net vs control. Long-term: 1-2 kg sustained at 5 years.",
+    assumptions:"2.5 kg average ITT at 12 months = 25 kcal/day per participant. Only 1-3% of eligible population accesses services annually (~200-400k). At 5 years, weight regain reduces sustained effect to ~1-2 kg (~10-20 kcal/day). Population average ~2 kcal/day. Extremely cost-effective at GBP 55-100/referral.",
+    techReport:"<strong>Key evidence:</strong> Jebb et al. (2011) Lancet: UK RCT (n=772), WW -4.06 kg vs GP care -1.77 kg. Jolly et al. (2011) BMJ: Lighten Up trial, multiple programmes compared. Hartmann-Boyce et al. (2014) Cochrane: -2.7 kg for commercial programmes. Ahern et al. (2011) BMC PH: Slimming World -2.5-3.5 kg at 12 weeks. Madigan et al. (2022): 3-4 kg at 2 years declining to 1-2 kg at 5 years. Public health grant cuts reduced provision 24% real-terms 2015-2020."},
+  {id:16,name:"Tier 3 specialist weight management",category:"Clinical",catClass:"clinical",kcalLow:0.5,kcalHigh:2,kcalCentral:1,popPct:6,coverageNote:"Adults BMI>=40 or >=35+comorbidities (~3-4m eligible)",evidence:"Low",evidenceScore:2,costGovLow:200,costGovHigh:500,costGovLabel:"200-500m (for universal)",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"Specialist MDT programmes: obesity physician, dietitian, psychologist, physiotherapist. May include VLCD, pharmacotherapy, and psychological therapy. Gateway to bariatric surgery.",
+    impact:"Brown et al. (2017) Clinical Obesity: UK Tier 3 services -5-8 kg at 12 months. DROPLET trial (Astbury et al. 2018 BMJ): TDR component -10.7 kg. High heterogeneity between services. 40-50% of ICB areas had no Tier 3 service.",
+    assumptions:"7 kg average completer loss = 70 kcal/day. ~50-80k patients/year currently. 30-50% dropout. ITT ~3-6 kg. Population average ~1 kcal/day due to very limited reach. Expansion to universal provision would cost ~500m/yr but reach only ~1% of eligible annually.",
+    techReport:"<strong>Key evidence:</strong> NICE CG189 (2014). Brown et al. (2017) Clinical Obesity: UK Tier 3 evaluation, -5-8 kg among completers. Parretti et al. (2016) Obesity Reviews: TDR/VLCD -10-15 kg at 12 months. DROPLET (Astbury et al. 2018 BMJ): TDR referral from primary care, -10.7 kg vs -3.1 kg. Stegenga et al. (2014) HTA: limited cost-effectiveness data. Association for Study of Obesity survey: 40-50% of areas lack Tier 3 services. Waiting times 12-24+ months common."},
+  {id:17,name:"Active travel infrastructure",category:"Structural",catClass:"structural",kcalLow:2,kcalHigh:8,kcalCentral:4,popPct:45,coverageNote:"Working age + school age (~30m commuters)",evidence:"Low",evidenceScore:2,costGovLow:400,costGovHigh:800,costGovLabel:"400-800m/yr",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"Dedicated cycling lanes, improved pedestrian infrastructure, low-traffic neighbourhoods, 20mph zones, cycle hire schemes. Active Travel England established 2022.",
+    impact:"Flint et al. (2016) Lancet Planetary Health: cycle commuters -1.7 BMI vs car commuters (cross-sectional). Martin et al. (2015) BMJ: switching to active commute = -0.32 BMI over 2 years. Goodman et al. (2014) BMJ: Connect2 programme evaluation found no significant BMI change.",
+    assumptions:"If infrastructure leads to 2-5% mode switching and each switcher expends ~200 extra kcal/day gross, population average is 4-10 kcal/day for commuting population. Adjusted down for compensation effects. UK cycling mode share stuck at ~2% despite investment. Strong co-benefits for air quality, climate, mental health.",
+    techReport:"<strong>Key evidence:</strong> Flint et al. (2016) Lancet Planetary Health: UK Biobank (n=150,000), cross-sectional. Martin et al. (2015) BMJ: Understanding Society longitudinal, -0.32 BMI over 2 years. Goodman et al. (2014) BMJ: Connect2 evaluation, increased active travel but no BMI change. Audrey & Batista-Ferrer (2015) Preventive Medicine: limited evidence linking infrastructure to weight. CWIS2 (2022): government ambitions to double cycling. NTS 2022: cycling 2% mode share unchanged for decades."},
+  {id:18,name:"Workplace wellness programmes",category:"Education & Behavioural",catClass:"education",kcalLow:0,kcalHigh:3,kcalCentral:1,popPct:48,coverageNote:"Working population (~32m employed)",evidence:"Low",evidenceScore:2,costGovLow:5,costGovHigh:20,costGovLabel:"5-20m (guidance/incentives)",costIndLow:100,costIndHigh:500,costIndLabel:"100-500m (employer cost)",
+    description:"Employer-provided weight management: health screening, dietary counselling, gym subsidies, walking groups, canteen improvements, Cycle to Work scheme.",
+    impact:"Anderson et al. (2009) AJPM: mean weight loss ~1.3 kg. Song & Baicker (2019) JAMA Int Med: large RCT (n=32,974) found NO significant BMI effect. Jones et al. (2019) NBER: another large RCT, no clinical effects. Recent evidence is less favourable than older meta-analyses.",
+    assumptions:"Central estimate 1 kcal/person/day population average. Large RCTs showing null results have undermined the evidence base. 10-20% of employees have access. Self-selection bias in older studies likely inflated effects. Cycle to Work scheme costs ~GBP 50-60m/yr in foregone tax.",
+    techReport:"<strong>Key evidence:</strong> Anderson et al. (2009) AJPM: 47 studies, mean -1.3 kg. Verweij et al. (2011) OEM: BMI -0.34. Hutchinson & Wilson (2012) JOEM: -1.4 kg. But: Song & Baicker (2019) JAMA Internal Medicine: BJ's Wholesale Club RCT (n=32,974, 160 worksites), NO significant effects on BMI, BP, cholesterol, or healthcare spending. Jones et al. (2019) NBER: Illinois RCT (n=12,459), no clinical effects. Earlier positive results likely reflect publication bias."},
+  {id:19,name:"Bariatric surgery expansion",category:"Clinical",catClass:"clinical",kcalLow:1,kcalHigh:5,kcalCentral:2,popPct:9,coverageNote:"~4-6m eligible, ~6-8k/yr currently",evidence:"Very Good",evidenceScore:5,costGovLow:35,costGovHigh:500,costGovLabel:"35-500m (depends on scale)",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"Expand NHS bariatric surgery from current ~6,500/yr to meet NICE CG189 eligibility. RYGB: -30-40 kg, Sleeve: -25-35 kg at 1-2 years. SOS Study: 20-25% weight loss maintained at 10+ years.",
+    impact:"SOS Study (Sjostrom et al.): 29% mortality reduction, 78% diabetes prevention at 15 years. NBSR: 30-day mortality 0.07%. The most effective intervention by weight loss magnitude. Cost-effective at GBP 2,000-8,000/QALY, often cost-saving.",
+    assumptions:"Current ~6,500 operations on ~4-6m eligible = <0.2%/yr. A 5x expansion (30,000/yr) would reach ~0.5% of eligible. 30 kg average loss = 300 kcal/day per patient. At 30,000 patients in 53m adults = ~2 kcal/day population average. Even massive expansion has limited population impact due to individual-level nature.",
+    techReport:"<strong>Key evidence:</strong> SOS Study (Sjostrom et al. 2004, 2007, 2012, 2014): 20-year prospective data, 29% mortality reduction (HR 0.71). Syn et al. (2021) Lancet: meta-analysis of 57,000+ patients. Gloy et al. (2013) BMJ: Cochrane-affiliated review. NBSR 4th Report: 60,000+ UK procedures, 0.07% mortality. NICE CG189: cost-effective/cost-saving. By-Band-Sleeve UK RCT ongoing. Picot et al. (2009) HTA. France performs ~50-60k/yr vs UK ~8k/yr."},
+  {id:20,name:"GLP-1 receptor agonists (semaglutide/tirzepatide)",category:"Clinical",catClass:"clinical",kcalLow:1,kcalHigh:4,kcalCentral:2,popPct:7,coverageNote:"~3-4m eligible, <50k/yr initially",evidence:"Very Good",evidenceScore:5,costGovLow:50,costGovHigh:250,costGovLabel:"50-250m/yr",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"Semaglutide 2.4mg (Wegovy): -14.9% TBWL at 68 weeks. Tirzepatide 15mg: -20.9% TBWL at 72 weeks. NICE TA875 approved semaglutide March 2023. Requires Tier 3 service and max 2 years.",
+    impact:"STEP trials: -15 kg (semaglutide), SURMOUNT: -23 kg (tirzepatide 15mg). SELECT trial: 20% cardiovascular risk reduction. Weight regain of ~2/3 within 1 year of stopping. May require chronic treatment.",
+    assumptions:"15 kg loss = 150 kcal/day per treated patient. If 50,000 treated/year from 53m adults = ~2 kcal/day population average. Constrained by Tier 3 access, supply shortages, and 2-year NICE treatment limit. Weight regain on cessation is major limitation. 5-year net effect uncertain without chronic use.",
+    techReport:"<strong>Key evidence:</strong> STEP 1 (Wilding et al. 2021 NEJM): -14.9% TBWL. STEP 5 (Garvey et al. 2022 Nature Medicine): -15.2% at 2 years. SURMOUNT-1 (Jastreboff et al. 2022 NEJM): -20.9% at 72 weeks. SELECT (Lincoff et al. 2023 NEJM): 20% MACE reduction (n=17,604). STEP 1 extension (Wilding et al. 2022): ~2/3 weight regained within 1 year of stopping. NICE TA875 (March 2023). Drug cost ~GBP 950-1,000/yr list price."},
+  {id:21,name:"Orlistat provision (NHS/pharmacy)",category:"Clinical",catClass:"clinical",kcalLow:0.2,kcalHigh:0.5,kcalCentral:0.3,popPct:25,coverageNote:"~13-17m eligible, ~100-200k prescribed/yr",evidence:"Good",evidenceScore:4,costGovLow:8,costGovHigh:10,costGovLabel:"~8-10m/yr",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"Lipase inhibitor reducing fat absorption by ~30%. Generic orlistat 120mg TDS ~GBP 200-250/yr. Modest weight loss of ~2.9 kg above placebo (Rucker et al. 2007 BMJ meta-analysis). XENDOS 4-year trial: -2.8 kg net.",
+    impact:"Rucker et al. (2007) BMJ: -2.89 kg vs placebo at 12 months. XENDOS (Torgerson et al. 2004): -2.8 kg at 4 years and 37% diabetes reduction in IGT subgroup. Prescribing declining (~400-600k items/yr) due to modest effect and GI side effects.",
+    assumptions:"2.9 kg = 29 kcal/day per user. ~150,000 users/year from 53m adults. Very high discontinuation (50-70% by 3-6 months). Population average ~0.3 kcal/day. Cheapest prescription anti-obesity medication but limited clinical significance for severe obesity.",
+    techReport:"<strong>Key evidence:</strong> Rucker et al. (2007) BMJ: 16 RCTs (n=10,631), -2.89 kg. Khera et al. (2016) JAMA: network meta-analysis, orlistat ranked last among modern anti-obesity drugs. XENDOS (Torgerson et al. 2004 Diabetes Care): n=3,305, 4-year RCT, -2.8 kg net, 37.3% diabetes reduction in IGT. NICE CG189 recommends for BMI>=30 or >=28 with risk factors. NHSBSA data: prescribing peaked 2008-2012 (~1.2-1.5m items/yr), now ~500k items/yr."},
+  {id:22,name:"Universal screening & referral in primary care",category:"Clinical",catClass:"clinical",kcalLow:1,kcalHigh:3,kcalCentral:2,popPct:50,coverageNote:"All adults attending GP (~75%/yr)",evidence:"Moderate",evidenceScore:3,costGovLow:50,costGovHigh:100,costGovLabel:"50-100m/yr",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"Systematic BMI measurement at GP consultations, brief advice, and referral to weight management. Includes QOF obesity indicators and NHS Health Check programme.",
+    impact:"Aveyard et al. (2016): screening + brief referral = -2.43 kg. LeBlanc et al. (2018) JAMA (USPSTF): screening + intensive referral = -4-7 kg. Effectiveness entirely dependent on downstream service availability. QOF increased BMI recording but no weight outcomes demonstrated.",
+    assumptions:"Combines screening infrastructure with referral pathways. Population impact depends on Tier 2 capacity. If 500,000 adults/year screened and referred, with 2.4 kg average loss, = ~2 kcal/day population average. Key bottleneck is not screening but downstream services.",
+    techReport:"<strong>Key evidence:</strong> Aveyard et al. (2016) Lancet: UK RCT, screening + referral -2.43 kg net. Jolly et al. (2011) BMJ: comparative effectiveness of referral destinations. LeBlanc et al. (2018) JAMA: USPSTF systematic review, screening + intensive intervention -4-7 kg. Booth et al. (2015) BMJ Open. QOF: increased recording from ~30-40% to >75%. NHS Health Check reaches ~1.3-1.6m adults/yr aged 40-74. Chang et al. (2016) Lancet: questions about Health Check overall effectiveness."},
+  {id:23,name:"Expanded childhood obesity surveillance (NCMP+)",category:"Education & Behavioural",catClass:"education",kcalLow:0,kcalHigh:1,kcalCentral:0.3,popPct:18,coverageNote:"1.2m children measured/yr",evidence:"Low",evidenceScore:2,costGovLow:30,costGovHigh:55,costGovLabel:"30-55m/yr (expanded)",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"Expand NCMP with additional measurement points, enhanced feedback to parents, and proactive referral pathways to child weight management. Currently measures Reception and Year 6.",
+    impact:"NCMP feedback: only 10-15% of parents of overweight children take action (Falconer et al. 2014). Proactive follow-up increases programme uptake from 5-10% to 15-30%. Child weight management interventions: Cochrane BMI z-score -0.06 to -0.10.",
+    assumptions:"Primarily a surveillance tool. Intervention pathway effect tiny at population level. 0.3 kcal/day average. The fundamental question of whether NCMP reduces adult obesity remains unanswered (10-20 year lag). Value is in surveillance data, not direct weight impact.",
+    techReport:"<strong>Key evidence:</strong> NCMP 2022/23 data: Reception obesity 9.2%, Year 6 21.3%. Falconer et al. (2014) BMC PH and Preventive Medicine: 10-15% parental action from feedback. Syrad et al. (2015) Pediatric Obesity: 30-40% of parents didn't accept result. Ells et al. (2018) Cochrane: childhood interventions BMI z-score -0.06 to -0.10. Sacher et al. (2010) ADC: MEND programme -0.24 z-score. NICE PH47 (2013). NAO (2020) Childhood Obesity report."},
+  {id:24,name:"Very Low Calorie Diet programmes on NHS",category:"Clinical",catClass:"clinical",kcalLow:1,kcalHigh:3,kcalCentral:2,popPct:2,coverageNote:"~500-800k eligible (T2D <6 years), ~5-10k/yr currently",evidence:"Very Good",evidenceScore:5,costGovLow:60,costGovHigh:90,costGovLabel:"60-90m/yr (at scale)",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"800 kcal/day total diet replacement for 8-12 weeks + food reintroduction + maintenance support. Based on DiRECT trial. NHS LCD/Path to Remission Programme launched 2020.",
+    impact:"DiRECT (Lean et al. 2018 Lancet): -10 kg at 12 months, 46% T2D remission. At 5 years: ~-6 kg maintained, 13% sustained remission. DROPLET (Astbury et al. 2018 BMJ): -10.7 kg at 12 months. Cost-saving at 2 years via reduced diabetes medication.",
+    assumptions:"10 kg loss at 12 months = 100 kcal/day. 5-year maintenance ~6 kg = 60 kcal/day per participant. ~10,000 participants/year from 53m adults = ~2 kcal/day population average. Highly effective at individual level but limited reach. Xin et al. (2019) Diabetologia: cost-saving at 2 years.",
+    techReport:"<strong>Key evidence:</strong> DiRECT (Lean et al. 2018, 2019 Lancet/LDE): cluster RCT (n=298), -10 kg at 12 months, 46% T2D remission; 24 months: -7.6 kg, 36% remission; 5 years: ~-6 kg, 13% remission. DROPLET (Astbury et al. 2018 BMJ): RCT (n=278), -10.7 kg at 12 months. Parretti et al. (2016) Obesity Reviews: TDR/VLCD systematic review. Xin et al. (2019) Diabetologia: cost-saving within 2 years. NHS LCD Programme pilot: 50,000+ referrals. Dose-response: 86% remission with >15 kg loss."},
+  {id:25,name:"Mandatory calorie labelling (out-of-home)",category:"Regulatory",catClass:"regulatory",kcalLow:2,kcalHigh:6,kcalCentral:3,popPct:84,coverageNote:"England adults eating at large chains",evidence:"Moderate",evidenceScore:3,costGovLow:2,costGovHigh:5,costGovLabel:"2-5m/yr",costIndLow:5,costIndHigh:11,costIndLabel:"5-11m/yr ongoing",
+    description:"Mandatory calorie display on menus at food businesses with 250+ employees. Implemented April 2022 in England. Covers ~100 largest chains (~35-50% of out-of-home transactions).",
+    impact:"Cochrane (Crockett et al. 2018): ~47 kcal/meal reduction in experimental settings. DHSC (2021) IA: 12-20 kcal/out-of-home meal. Long et al. (2015) AJPH: ~18 kcal/meal (not always significant). US evidence shows attenuation over time.",
+    assumptions:"15-20 kcal reduction per out-of-home meal, 1.5 meals/week on average = ~3-4 kcal/person/day. Already implemented for large businesses. Real-world US evidence (Cantor et al. 2015) showed declining awareness over 5 years. Central estimate 3 kcal/day.",
+    techReport:"<strong>Key evidence:</strong> Crockett et al. (2018) Cochrane CD009315: 28 studies, -47 kcal/meal. Long et al. (2015) AJPH: 31 studies, -18 kcal/meal (mixed significance). Bollinger et al. (2011) AEJ: NYC Starbucks -6% calories. Petimar et al. (2019) BMJ: -60 kcal initially but attenuating. Cantor et al. (2015) Health Affairs: NYC 5-year follow-up, awareness declined, no sustained effect. DHSC (2021) Impact Assessment: 12-20 kcal/meal. UK regulations SI 2022/530 from April 2022."},
+  {id:26,name:"Reducing portion sizes (out-of-home + retail)",category:"Environmental",catClass:"environmental",kcalLow:15,kcalHigh:60,kcalCentral:35,popPct:100,coverageNote:"Universal",evidence:"Good",evidenceScore:4,costGovLow:5,costGovHigh:15,costGovLabel:"5-15m (regulatory)",costIndLow:0,costIndHigh:100,costIndLabel:"Potentially cost-neutral",
+    description:"Mandatory or regulated reduction in standard portion sizes. Cochrane review (Hollands et al. 2015): 72 studies showing robust portion-size effect. Removing largest portions = ~215 kcal/day.",
+    impact:"Hollands et al. (2015) Cochrane: removing largest portions reduces intake by ~215 kcal/day (SMD 0.38). A realistic 15-20% portion reduction in out-of-home sector: ~50-150 kcal/meal. Combined out-of-home + retail: potentially 30-60 kcal/day.",
+    assumptions:"Central estimate 35 kcal/day for a realistic mandatory 15% portion reduction across out-of-home and selected retail categories. Cochrane upper bound of 215 kcal/day is theoretical maximum. Effect is robust across subgroups and persists even when people are aware of it. No country has implemented mandatory portion regulation.",
+    techReport:"<strong>Key evidence:</strong> Hollands et al. (2015) Cochrane CD011045: 72 studies (n=6,711), SMD 0.38, ~215 kcal/day. Zlatevska et al. (2014) J Marketing: 88 effect sizes, doubling portion = +35% consumption. Robinson & Kersbergen (2018) AJCN: smaller portions normalise expectations. PHE (2020): portions increased 50-100% since 1990s. BNF (2019): majority unaware of recommended portions. PHE calorie reduction programme achieved only 2-4% voluntary reduction."},
+  {id:27,name:"Mandatory UPF reformulation (composition standards)",category:"Environmental",catClass:"environmental",kcalLow:20,kcalHigh:60,kcalCentral:40,popPct:100,coverageNote:"Universal - UPF = ~57% of UK energy intake",evidence:"Moderate",evidenceScore:3,costGovLow:10,costGovHigh:30,costGovLabel:"10-30m/yr",costIndLow:200,costIndHigh:1000,costIndLabel:"200m-1bn (over implementation)",
+    description:"Legally binding composition standards for UPF categories to reduce calorie density, sugar, and fat. Extends the SDIL fiscal model across the food supply. UPF provides ~57% of UK energy.",
+    impact:"Hall et al. (2019) Cell Metabolism RCT: UPF diet = +508 kcal/day excess intake. UK voluntary reformulation achieved 3% sugar reduction. SDIL achieved 29%. A 10% mandatory calorie reduction across UPF = ~100-120 kcal/day. Conservative 5% = ~50-60 kcal/day.",
+    assumptions:"Central estimate: 8% calorie reduction across UPF categories (between voluntary 3% and SDIL 29%). UPF provides ~1,300-1,400 kcal/day of the average diet. 8% reduction = ~40 kcal/person/day. Progressive intervention as deprived groups consume more UPF. No country has implemented comprehensive mandatory standards.",
+    techReport:"<strong>Key evidence:</strong> Lane et al. (2024) BMJ umbrella review: OR 1.55 for obesity with high UPF. Hall et al. (2019) Cell Metabolism: RCT (n=20), +508 kcal/day on UPF diet. Rauber et al. (2018): UK UPF = 56.8% of energy, 64.7% of free sugars. PHE (2020): voluntary programme 3% sugar reduction. SDIL: 29% sugar reduction via fiscal mechanism. UK salt programme: 15% intake reduction over 13 years. Ma et al. (2016) LDE: 40% sugar reduction model = -38.4 kcal/day, -500k obese adults."},
+  {id:28,name:"Healthy Start vouchers + free school meals expansion",category:"Education & Behavioural",catClass:"education",kcalLow:0,kcalHigh:3,kcalCentral:1,popPct:15,coverageNote:"Low-income families and children",evidence:"Low",evidenceScore:2,costGovLow:120,costGovHigh:3000,costGovLabel:"120m-3bn (depending on scope)",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"Expand Healthy Start voucher value and eligibility. Extend free school meals to all Universal Credit households or universalise for all primary children. Dimbleby National Food Strategy recommendations.",
+    impact:"Griffith et al. (2018) J Health Econ: vouchers increased fruit/veg purchasing. McFadden et al. (2014) BMC PH: +0.3-0.5 fruit portions/day. FSM pilot (Kitchen et al. 2013): uptake 55% to 87%, better nutrition at lunch. Holford & Rabe (2022): no significant BMI effect from universal infant FSM.",
+    assumptions:"These are diet quality and food security interventions, not calorie reduction measures. Net calorie impact ~0-10 kcal/day. FSM shifts composition not total intake. Academic attainment benefits well-documented. Central estimate 1 kcal/day for weight impact. High cost for universal FSM (up to 3bn/yr).",
+    techReport:"<strong>Key evidence:</strong> Griffith et al. (2018) J Health Econ: IFS evaluation of Healthy Start. McFadden et al. (2014) BMC PH: +0.3-0.5 fruit portions. Kitchen et al. (2013) DfE: FSM pilot evaluation, uptake increased, +0.08 SD attainment. Holford & Rabe (2022): no BMI effect from UIFSM nationally. Dimbleby (2021) National Food Strategy: recommended extending FSM to all UC children (+1.1m). Olsho et al. (2016) AJCN: USDA HIP RCT, 30c/dollar incentive increased fruit/veg."},
+  {id:29,name:"Urban design and green space",category:"Structural",catClass:"structural",kcalLow:2,kcalHigh:10,kcalCentral:5,popPct:30,coverageNote:"Residents of areas receiving improvements",evidence:"Low",evidenceScore:2,costGovLow:500,costGovHigh:2000,costGovLabel:"500m-2bn/yr (capital)",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"Parks, green space, walkable streets, active design in new developments. Mackenbach et al. (2014): walkability associated with 0.5-1.0 lower BMI. Predominantly cross-sectional evidence with self-selection bias.",
+    impact:"Mackenbach et al. (2014) BMC PH: higher walkability = 0.5-1.0 lower BMI (cross-sectional). Martin et al. (2015) BMJ: mode switch = -0.32 BMI. Chandrabose et al. (2019): 0.1-0.5 kg less weight gain over 2-10 years (longitudinal). NICE PH8: 8-16% PA increase in target areas.",
+    assumptions:"Central estimate 5 kcal/day for residents of improved areas. Population average depends on % receiving improvements. 30% coverage assumed. Strong co-benefits (mental health, air quality, climate). Most evidence is observational with self-selection bias. Very long-term investment horizon.",
+    techReport:"<strong>Key evidence:</strong> Mackenbach et al. (2014) BMC PH: 70+ studies, walkability associated with lower BMI. Lachowycz & Jones (2011) Obesity Reviews: 60+ studies, green space inversely associated with obesity. Chandrabose et al. (2019) Obesity Reviews: longitudinal studies, 0.1-0.5 kg less gain. NICE PH8 (2008): 8-16% PA increase. Foresight (2007): environment as 'enabling' factor. Sport England Active Design Guidance: +10-20% walking/cycling in active design developments."},
+  {id:30,name:"Breastfeeding support and promotion",category:"Education & Behavioural",catClass:"education",kcalLow:0,kcalHigh:2,kcalCentral:0.5,popPct:2,coverageNote:"~700k births/yr, cumulative over cohorts",evidence:"Low",evidenceScore:2,costGovLow:40,costGovHigh:100,costGovLabel:"40-100m/yr",costIndLow:0,costIndHigh:0,costIndLabel:"N/A",
+    description:"UNICEF Baby Friendly Initiative accreditation, specialist lactation support, peer support. UK exclusive breastfeeding at 6 months is ~1%, among lowest globally.",
+    impact:"Horta et al. (2015) meta-analysis: OR 0.74-0.87 for obesity (attenuates with adjustment). BUT PROBIT trial (Kramer et al. 2007; Martin et al. 2013, 2017): only RCT, found NO significant BMI effect at 6.5, 11.5, or 16 years. Observational association likely confounded.",
+    assumptions:"PROBIT null finding is critical. If observational OR is taken at face value: improving breastfeeding rates could prevent ~3,000 childhood obesity cases/birth cohort (UNICEF modelling). But true causal effect may be near zero. Central estimate 0.5 kcal/day reflecting uncertainty. Strong co-benefits for infant infection, maternal cancer.",
+    techReport:"<strong>Key evidence:</strong> Horta et al. (2015) Acta Paediatrica: WHO meta-analysis, OR 0.74 (all studies) to 0.87 (adjusted). Yan et al. (2014) BMC PH: 25 studies, OR 0.78, 4% reduction per month. PROBIT trial (Kramer et al. 2007 AJCN; Martin et al. 2013 BMJ; 2017 JAMA Pediatrics): only RCT (n=17,046), NO significant BMI effect at any timepoint. Victora et al. (2016) Lancet series. UNICEF UK (2012): modelled 3,285 obesity cases prevented per cohort. UK breastfeeding: 81% initiation, 48% at 6-8 weeks, ~1% exclusive at 6 months."}
+];
+
+// Compute derived values
+policies.forEach(p => {
+  // Population kcal/person/day already set as kcalCentral (these are already population-averaged)
+  // Convert to obesity prevalence impact using: pp_reduction = (kcal/213)*13
+  p.obesityImpact = ((p.kcalCentral / 213) * 13);
+  p.obesityImpactLow = ((p.kcalLow / 213) * 13);
+  p.obesityImpactHigh = ((p.kcalHigh / 213) * 13);
+  // Impact bar width (max at 60 kcal = 100%)
+  p.barWidth = Math.min(100, (p.kcalCentral / 60) * 100);
+});
+
+let sortCol = 'kcalCentral';
+let sortDir = -1;
+
+function getEvidenceBadge(ev) {
+  const cls = {'Very Good':'badge-vgood','Good':'badge-good','Moderate':'badge-moderate','Low':'badge-low','Very Low':'badge-vlow'};
+  return `<span class="badge ${cls[ev]||'badge-vlow'}">${ev}</span>`;
+}
+function getCatBadge(cat) {
+  const cls = {'Fiscal':'cat-fiscal','Regulatory':'cat-regulatory','Education & Behavioural':'cat-education','Clinical':'cat-clinical','Environmental':'cat-environmental','Structural':'cat-structural'};
+  return `<span class="cat-badge ${cls[cat]||'cat-structural'}">${cat}</span>`;
+}
+function getBarColor(kcal) {
+  if(kcal >= 20) return '#27ae60';
+  if(kcal >= 10) return '#f39c12';
+  if(kcal >= 3) return '#e67e22';
+  return '#e74c3c';
+}
+function formatCost(label) { return label; }
+
+function renderTable() {
+  const cat = document.getElementById('catFilter').value;
+  const ev = document.getElementById('evidenceFilter').value;
+  const search = document.getElementById('searchBox').value.toLowerCase();
+
+  let filtered = policies.filter(p => {
+    if(cat !== 'all' && p.category !== cat) return false;
+    if(ev !== 'all' && p.evidence !== ev) return false;
+    if(search && !p.name.toLowerCase().includes(search) && !p.category.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  filtered.sort((a,b) => {
+    let va = a[sortCol], vb = b[sortCol];
+    if(typeof va === 'string') return sortDir * va.localeCompare(vb);
+    return sortDir * (va - vb);
+  });
+
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = filtered.map(p => `
+    <tr class="clickable" onclick="showDetail(${p.id})">
+      <td>${p.id}</td>
+      <td><strong>${p.name}</strong></td>
+      <td>${getCatBadge(p.category)}</td>
+      <td><span class="impact-text" style="color:${getBarColor(p.kcalCentral)}">${p.kcalCentral}</span> <span style="font-size:0.7rem;color:var(--text-light)">(${p.kcalLow}-${p.kcalHigh})</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="impact-bar"><div class="impact-bar-fill" style="width:${p.barWidth}%;background:${getBarColor(p.kcalCentral)}"></div></div>
+          <span style="font-size:0.8rem;font-weight:600;">${p.obesityImpact.toFixed(1)} pp</span>
+        </div>
+      </td>
+      <td style="font-size:0.8rem;">${p.costGovLabel}</td>
+      <td style="font-size:0.8rem;">${p.costIndLabel}</td>
+      <td>${getEvidenceBadge(p.evidence)}</td>
+    </tr>
+  `).join('');
+}
+
+function sortTable(col) {
+  if(sortCol === col) sortDir *= -1;
+  else { sortCol = col; sortDir = -1; }
+  renderTable();
+}
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  if(page === 'builder') renderChecklist();
+}
+
+function showDetail(id) {
+  const p = policies.find(x => x.id === id);
+  if(!p) return;
+  document.querySelectorAll('.page').forEach(pg => pg.classList.remove('active'));
+  document.getElementById('detail').classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-header">
+      <div style="display:flex;gap:1rem;align-items:center;margin-bottom:0.5rem;">
+        ${getCatBadge(p.category)} ${getEvidenceBadge(p.evidence)}
+      </div>
+      <h2>${p.id}. ${p.name}</h2>
+      <p style="opacity:0.9;margin-top:0.5rem;">${p.description}</p>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-card">
+        <h3>Estimated Impact</h3>
+        <div class="stat-box"><span class="stat-label">Calorie impact (population avg)</span><span class="stat-value">${p.kcalCentral} kcal/person/day</span></div>
+        <div class="stat-box"><span class="stat-label">Range</span><span class="stat-value">${p.kcalLow} - ${p.kcalHigh} kcal/day</span></div>
+        <div class="stat-box"><span class="stat-label">Obesity prevalence impact (5yr)</span><span class="stat-value" style="color:${getBarColor(p.kcalCentral)}">${p.obesityImpact.toFixed(2)} pp reduction</span></div>
+        <div class="stat-box"><span class="stat-label">Range</span><span class="stat-value">${p.obesityImpactLow.toFixed(2)} - ${p.obesityImpactHigh.toFixed(2)} pp</span></div>
+        <div class="stat-box"><span class="stat-label">% of target to halve obesity</span><span class="stat-value">${((p.kcalCentral/213)*100).toFixed(1)}%</span></div>
+        <div style="margin-top:1rem;">
+          <div class="impact-bar" style="height:28px;"><div class="impact-bar-fill" style="width:${p.barWidth}%;background:${getBarColor(p.kcalCentral)};height:100%;"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-light);margin-top:4px;">
+            <span>0 kcal/day</span><span>30 kcal/day</span><span>60 kcal/day</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <h3>Cost & Coverage</h3>
+        <div class="stat-box"><span class="stat-label">Cost to government (annual)</span><span class="stat-value">${p.costGovLabel}</span></div>
+        <div class="stat-box"><span class="stat-label">Cost to industry</span><span class="stat-value">${p.costIndLabel}</span></div>
+        <div class="stat-box"><span class="stat-label">Target population (% UK)</span><span class="stat-value">${p.popPct}%</span></div>
+        <div class="stat-box"><span class="stat-label">Coverage note</span><span class="stat-value" style="font-size:0.8rem">${p.coverageNote}</span></div>
+        <div class="stat-box"><span class="stat-label">Evidence rating</span><span class="stat-value">${getEvidenceBadge(p.evidence)}</span></div>
+      </div>
+    </div>
+
+    <div class="detail-card" style="margin-bottom:1.5rem;">
+      <h3>Evidence Summary & Impact Assessment</h3>
+      <p style="margin-bottom:1rem;">${p.impact}</p>
+      <h3 style="margin-top:1.5rem;">Key Assumptions & Decisions</h3>
+      <p>${p.assumptions}</p>
+    </div>
+
+    <div class="tech-report">
+      <h3>Technical Report: Systematic Review Summary</h3>
+      <p>${p.techReport}</p>
+      <p style="margin-top:1rem;font-size:0.8rem;color:var(--text-light);"><em>Note: This is a summary of key evidence. Full citations should be verified against original sources. All evidence is drawn from published literature through mid-2025.</em></p>
+    </div>
+  `;
+}
+
+// Builder
+let selected = new Set();
+
+function renderChecklist() {
+  const cl = document.getElementById('checklist');
+  const cats = [...new Set(policies.map(p=>p.category))];
+  let html = '';
+  cats.forEach(cat => {
+    html += `<div style="padding:0.5rem;background:#f0f7ff;font-weight:700;font-size:0.85rem;color:var(--primary);">${cat}</div>`;
+    policies.filter(p=>p.category===cat).forEach(p => {
+      html += `<div class="check-item">
+        <input type="checkbox" id="chk${p.id}" ${selected.has(p.id)?'checked':''} onchange="togglePolicy(${p.id})">
+        <label for="chk${p.id}">${p.name}</label>
+        <span class="mini-impact">${p.kcalCentral} kcal/d</span>
+      </div>`;
+    });
+  });
+  cl.innerHTML = html;
+  updateSummary();
+}
+
+function togglePolicy(id) {
+  if(selected.has(id)) selected.delete(id); else selected.add(id);
+  updateSummary();
+}
+
+function updateSummary() {
+  const sel = policies.filter(p => selected.has(p.id));
+  const n = sel.length;
+
+  let rawKcal = sel.reduce((s,p) => s + p.kcalCentral, 0);
+  // Apply overlap discount
+  let discount = 1;
+  if(n >= 10) discount = 0.6;
+  else if(n >= 5) discount = 0.75;
+  let adjKcal = rawKcal * discount;
+
+  let obesityPP = (adjKcal / 213) * 13;
+  let pctTarget = Math.min(100, (adjKcal / 213) * 100);
+
+  let govCost = sel.reduce((s,p) => s + (p.costGovLow + p.costGovHigh) / 2, 0);
+  let indCost = sel.reduce((s,p) => s + (p.costIndLow + p.costIndHigh) / 2, 0);
+  let avgEv = n > 0 ? (sel.reduce((s,p) => s + p.evidenceScore, 0) / n) : 0;
+  const evLabels = {1:'Very Low',2:'Low',3:'Moderate',4:'Good',5:'Very Good'};
+
+  document.getElementById('pkgKcal').textContent = adjKcal.toFixed(1);
+  document.getElementById('pkgObesity').textContent = obesityPP.toFixed(1) + ' pp';
+  document.getElementById('pkgGauge').style.width = pctTarget + '%';
+  document.getElementById('pkgCount').textContent = n;
+  document.getElementById('pkgGovCost').textContent = govCost > 0 ? `~${Math.round(govCost)}m/yr` : '-';
+  document.getElementById('pkgIndCost').textContent = indCost > 0 ? `~${Math.round(indCost)}m` : '-';
+  document.getElementById('pkgEvidence').textContent = n > 0 ? evLabels[Math.round(avgEv)] : '-';
+  document.getElementById('overlapWarning').style.display = n >= 5 ? 'block' : 'none';
+
+  document.getElementById('selectedTags').innerHTML = sel.map(p => `<span class="selected-tag">${p.name}</span>`).join('');
+}
+
+// Initialize
+renderTable();
+</script>
+
+</body>
+</html>
